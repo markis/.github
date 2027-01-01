@@ -1,0 +1,18 @@
+/// Lints the shared workflows themselves.
+amends "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
+
+local linters = new Mapping {
+  ["actionlint"] = Builtins.actionlint
+}
+
+steps {
+  ...linters
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = false
+    steps = linters
+  }
+}

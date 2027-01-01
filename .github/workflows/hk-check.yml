@@ -1,0 +1,61 @@
+---
+name: "hk-check"
+
+# Shared check workflow: install the tools pinned in the caller's mise config
+# and run the steps defined in its .config/hk.pkl. Local commits (hk hook),
+# `hk check` on a laptop and CI all run the same steps at the same versions.
+#
+# Caller:
+#   jobs:
+#     check:
+#       uses: markis/.github/.github/workflows/hk-check.yml@<sha> # v1
+#       with:
+#         apt-packages: "libusb-1.0-0-dev librtlsdr-dev"   # optional
+#
+# The status check reports as "check / hk"; require that name in the repo's
+# "main" ruleset.
+
+on:
+  workflow_call:
+    inputs:
+      hk-args:
+        description: "Arguments for `hk check`"
+        type: string
+        default: "--all --no-fail-fast"
+      apt-packages:
+        description: "Space-separated Ubuntu packages to install first (cgo headers etc.)"
+        type: string
+        default: ""
+      runs-on:
+        description: "Runner label (JSON string or array), e.g. '\"ubuntu-latest\"' or '[\"self-hosted\"]'"
+        type: string
+        default: '"ubuntu-latest"'
+
+permissions:
+  contents: read
+
+jobs:
+  hk:
+    name: hk
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install apt packages
+        if: inputs.apt-packages != ''
+        env:
+          PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086 # word splitting is intended
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+
+      - name: Install tools from mise config
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+
+      - name: hk check
+        env:
+          HK_ARGS: ${{ inputs.hk-args }}
+        run: |
+          # shellcheck disable=SC2086 # word splitting is intended
+          mise exec -- hk check $HK_ARGS
