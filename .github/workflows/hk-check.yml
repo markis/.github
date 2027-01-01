@@ -11,6 +11,7 @@ name: "hk-check"
 #       uses: markis/.github/.github/workflows/hk-check.yml@<sha> # v1
 #       with:
 #         apt-packages: "libusb-1.0-0-dev librtlsdr-dev"   # optional
+#         setup: "npm ci"                                   # optional
 #
 # The status check reports as "check / hk"; require that name in the repo's
 # "main" ruleset.
@@ -24,6 +25,10 @@ on:
         default: "--all --no-fail-fast"
       apt-packages:
         description: "Space-separated Ubuntu packages to install first (cgo headers etc.)"
+        type: string
+        default: ""
+      setup:
+        description: "Command run through `mise exec` before hk check (e.g. `npm ci` so linters in node_modules/.bin exist)"
         type: string
         default: ""
       after:
@@ -64,6 +69,12 @@ jobs:
 
       - name: Install tools from mise config
         uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+
+      - name: Setup
+        if: inputs.setup != ''
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: mise exec -- bash -c "$SETUP"
 
       - name: hk check
         env:
