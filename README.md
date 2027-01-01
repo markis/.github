@@ -29,6 +29,7 @@ jobs:
 |---|---|---|
 | `hk-args` | `--all --no-fail-fast` | Arguments for `hk check` |
 | `apt-packages` | `""` | Ubuntu packages to install first (cgo headers) |
+| `setup` | `""` | Command run via `mise exec` before `hk check` (e.g. `npm ci`, `pnpm install --frozen-lockfile`) |
 | `after` | `""` | Command run via `mise exec` after `hk check`, even on failure (e.g. coverage summary) |
 | `artifact-name` / `artifact-path` | `""` | Upload files produced by the run (e.g. `coverage.out`) |
 | `runs-on` | `"ubuntu-latest"` | JSON runner label, e.g. `["self-hosted"]` (private repos only) |
